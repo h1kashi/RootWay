@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RootWay — Unlock your phone's capabilities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+@theme {
+  --color-void-black: #000000;
+  --color-graphite-rail: #292d30;
+  --color-smoke: #464a4d;
+  --color-ash: #6c6c6c;
+  --color-steel: #6e727a;
+  --color-fog: #a1a4a5;
+  --color-mist: #abafb4;
+  --color-frost: #f0f0f0;
+  --color-pure-white: #ffffff;
+  --color-electric-blue: #3b9eff;
+  --color-resend-violet: #9281f7;
+  --color-surface-lift: #1b1b1b;
+  --color-delivered-green: #3ad389;
+  --color-bounced-red: #ff9592;
+  --color-complained-yellow: #ffca16;
+  --color-opened-blue: #70b8ff;
+  --color-clicked-lavender: #baa7ff;
+
+  --font-inter: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-domaine: 'DM Serif Display', ui-serif, Georgia, "Times New Roman", serif;
+  --font-abcfavorit: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-commitmono: 'JetBrains Mono', ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+  --spacing-80: 80px;
+  --spacing-96: 96px;
+  --spacing-104: 104px;
+  --spacing-144: 144px;
+
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  --shadow-subtle: rgba(176, 199, 217, 0.145) 0px 0px 0px 1px;
+  --shadow-subtle-2: rgb(0, 0, 0) 0px 0px 0px 8px;
+  --shadow-subtle-3: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* ── Cursor glow ── */
+.cursor-glow {
+  position: fixed;
+  top: 0; left: 0;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(59,158,255,0.04) 30%, transparent 70%);
+  pointer-events: none;
+  z-index: 9999;
+  translate: -50% -50%;
+  will-change: transform;
+  transition: opacity .3s ease;
+}
+
+/* ── Entrance animations ── */
+.anim-fade {
+  opacity: 0;
+  translate: 0 30px;
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.22,1,.36,1);
+}
+.anim-fade.in {
+  opacity: 1;
+  translate: 0 0;
+}
+.anim-stagger > * {
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity .5s cubic-bezier(.22,1,.36,1), translate .5s cubic-bezier(.22,1,.36,1);
+}
+.anim-stagger.in > * {
+  opacity: 1;
+  translate: 0 0;
+}
+.anim-stagger > *:nth-child(1) { transition-delay: 0ms; }
+.anim-stagger > *:nth-child(2) { transition-delay: 80ms; }
+.anim-stagger > *:nth-child(3) { transition-delay: 160ms; }
+.anim-stagger > *:nth-child(4) { transition-delay: 240ms; }
+
+/* ── Background grid ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  background: var(--color-void-black);
+  color: var(--color-frost);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Glass utility ── */
+.glass {
+  background: rgba(255,255,255,0.02);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ── Section heading accent ── */
+.section-heading span.accent { color: var(--color-electric-blue); }
+
+/* ── Header ── */
+header {
+  position: sticky;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  height: 60px;
+}
+header .inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 24px;
+}
+.logo {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-pure-white);
+  text-decoration: none;
+  letter-spacing: normal;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+nav a {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(240, 240, 240, 0.71);
+  text-decoration: none;
+  letter-spacing: normal;
+  padding: 4px 14px;
+  transition: color .15s ease;
+}
+nav a:hover { color: var(--color-frost); }
+.lang-wrap { position: relative; margin-left: 8px; }
+.lang-btn {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(240, 240, 240, 0.71);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  letter-spacing: normal;
+  transition: color .15s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lang-btn:hover { color: var(--color-frost); }
+.lang-btn .caret {
+  font-size: 10px;
+  opacity: 0.5;
+}
+.lang-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--color-void-black);
+  border: 1px solid var(--color-graphite-rail);
+  border-radius: var(--radius-2xl);
+  padding: 4px;
+  min-width: 130px;
+  z-index: 10;
+  box-shadow: var(--shadow-subtle-3);
+}
+.lang-dropdown.open { display: block; }
+.lang-dropdown button {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--color-fog);
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  letter-spacing: normal;
+  transition: all .15s ease;
+}
+.lang-dropdown button:hover,
+.lang-dropdown button.active {
+  background: rgba(240,240,240,0.04);
+  color: var(--color-frost);
+}
+.btn-outlined {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--color-pure-white);
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: 1px solid var(--color-electric-blue);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: normal;
+  transition: border-color .15s ease, background .15s ease;
+  margin-left: 12px;
+}
+.btn-outlined:hover { background: rgba(59, 158, 255, 0.06); }
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  margin-left: 8px;
+}
+.hamburger span {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: var(--color-fog);
+  border-radius: 1px;
+}
+
+/* ── Hero ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 80px;
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--color-graphite-rail);
+  border-radius: var(--radius-2xl);
+  padding: 6px 16px;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-frost);
+  letter-spacing: normal;
+  margin-bottom: 32px;
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+.hero-pill:hover { border-color: var(--color-smoke); }
+.hero-pill .arr { font-size: 13px; opacity: 0.7; }
+.hero-wordmark {
+  font-family: var(--font-domaine);
+  font-size: clamp(56px, 8vw, 96px);
+  font-weight: 400;
+  color: var(--color-pure-white);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+.hero-sub {
+  font-family: var(--font-inter);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-fog);
+  line-height: 1.6;
+  letter-spacing: normal;
+  max-width: 520px;
+  margin-bottom: 48px;
+}
+
+/* ── Phone image ── */
+.phone-img {
+  width: 260px;
+  height: auto;
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 1;
+}
+.phone-img svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 80px rgba(59,158,255,.08)) drop-shadow(0 20px 60px rgba(0,0,0,.6));
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn-ghost {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(240, 240, 240, 0.94);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 8px 0;
+  letter-spacing: normal;
+  transition: color .15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-ghost:hover { color: var(--color-pure-white); }
+.btn-ghost .arr { font-size: 15px; transition: transform .15s ease; }
+.btn-ghost:hover .arr { transform: translateX(2px); }
+
+/* ── Sections ── */
+section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px 24px;
+}
+.section-heading {
+  font-family: var(--font-abcfavorit);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400;
+  color: var(--color-pure-white);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-align: center;
+  margin-bottom: 56px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Instructions — 2×2 Grid ── */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.step-card {
+  padding: 28px 32px;
+  border-radius: var(--radius-2xl);
+  background: rgba(255,255,255,0.02);
+  transition: border-color .3s ease, box-shadow .4s ease, translate .35s cubic-bezier(.22,1,.36,1), background .3s ease;
+  position: relative;
+  z-index: 1;
+  cursor: default;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(59,158,255,.08), rgba(146,129,247,.05));
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.step-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+.step-card:hover {
+  border-color: rgba(59,158,255,.25);
+  translate: 0 -4px;
+  box-shadow: 0 12px 48px rgba(59,158,255,.06);
+  z-index: 2;
+  background: rgba(255,255,255,0.03);
+}
+.step-card:hover::before { opacity: 1; }
+.step-card > * { position: relative; z-index: 1; }
+.step-num {
+  font-family: var(--font-commitmono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-electric-blue);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-num::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(59,158,255,.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+.step-card h3 {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-pure-white);
+  letter-spacing: -.01em;
+  line-height: 1.5;
+}
+.step-card p {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-fog);
+  line-height: 1.5;
+}
+
+/* ── About ── */
+.about-block {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+.about-block p {
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-fog);
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+/* ── FAQ ── */
+.faq-list {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.faq-item {
+  border-radius: var(--radius-2xl);
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.015);
+  transition: border-color .25s ease, background .25s ease;
+}
+.faq-item:hover { border-color: rgba(255,255,255,0.1); }
+.faq-item.open {
+  border-color: rgba(59,158,255,.2);
+  background: rgba(59,158,255,0.02);
+}
+.faq-question {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--color-frost);
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.5;
+  padding: 18px 22px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: color .2s ease;
+}
+.faq-question:hover { color: var(--color-pure-white); }
+.faq-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: rgba(255,255,255,0.4);
+  transition: transform .3s ease, background .3s ease;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.faq-item.open .faq-icon {
+  transform: rotate(45deg);
+  background: rgba(59,158,255,.1);
+  color: var(--color-electric-blue);
+}
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s ease, padding .35s ease;
+  padding: 0 22px;
+  font-family: var(--font-inter);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-fog);
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.faq-item.open .faq-answer {
+  max-height: 300px;
+  padding: 0 22px 20px;
+}
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 48px 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+footer .inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+footer .links { display: flex; gap: 24px; }
+footer .links a {
+  font-family: var(--font-inter);
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(240,240,240,0.5);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+footer .links a:hover { color: var(--color-frost); }
+footer p {
+  font-family: var(--font-inter);
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(240,240,240,0.3);
+  letter-spacing: normal;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  header .inner { padding: 0 16px; }
+  section { padding: 80px 16px; }
+  .section-heading { font-size: 36px; letter-spacing: -0.03em; margin-bottom: 40px; }
+  .phone-img { width: 180px; }
+  .steps-grid { grid-template-columns: 1fr; gap: 12px; }
+  .step-card { padding: 24px; }
+  .about-block p { font-size: 15px; }
+  .faq-question { font-size: 15px; padding: 16px 18px; }
+  .faq-answer { font-size: 13px; }
+  footer .links { gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 59px; left: 0; right: 0;
+    background: rgba(0,0,0,0.95);
+    backdrop-filter: blur(25px);
+    border-bottom: 1px solid var(--color-graphite-rail);
+    padding: 8px 16px 16px;
+    gap: 2px;
+  }
+  .nav-links.open a { padding: 10px 14px; }
+  .hamburger { display: flex; }
+}
+@media (max-width: 600px) {
+  .btn-row { flex-direction: column; }
+}
+@media (min-width: 769px) {
+  .nav-links { display: flex !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header>
+  <div class="inner">
+    <a href="#hero" class="logo">RootWay</a>
+    <div style="display:flex;align-items:center;gap:0;">
+      <nav class="nav-links" id="navLinks">
+        <a href="#hero" data-lang="nav.home">Home</a>
+        <a href="#about" data-lang="nav.about">About</a>
+        <a href="#instructions" data-lang="nav.instructions">Instructions</a>
+        <a href="#faq" data-lang="nav.faq">FAQ</a>
+        <div class="lang-wrap">
+          <button class="lang-btn" id="langBtn">
+            <span data-lang="lang.label">EN</span>
+            <span class="caret">▾</span>
+          </button>
+          <div class="lang-dropdown" id="langMenu">
+            <button data-lang-code="en" class="active">English</button>
+            <button data-lang-code="ru">Русский</button>
+            <button data-lang-code="uk">Українська</button>
+          </div>
+        </div>
+        <a href="#hero" class="btn-outlined" data-lang="nav.downloads">Downloads</a>
+      </nav>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ Hero ═══ -->
+<section id="hero">
+  <a href="#" class="hero-pill anim-fade" style="transition-delay:0ms">
+    <span data-lang="hero.pill">Announcing RootWay</span>
+    <span class="arr">→</span>
+  </a>
+
+  <h1 class="hero-wordmark anim-fade" style="transition-delay:80ms" data-lang="hero.wordmark">RootWay</h1>
+
+  <p class="hero-sub anim-fade" style="transition-delay:160ms" data-lang="hero.sub">Unlock your phone's capabilities — fast, safe, one click.</p>
+
+  <div class="phone-img anim-fade" style="transition-delay:240ms">
+    <svg viewBox="0 0 240 490" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3a3d42"/>
+          <stop offset="30%" stop-color="#5a5e64"/>
+          <stop offset="50%" stop-color="#6c7078"/>
+          <stop offset="70%" stop-color="#5a5e64"/>
+          <stop offset="100%" stop-color="#2d3035"/>
+        </linearGradient>
+        <linearGradient id="screenBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d1117"/>
+          <stop offset="40%" stop-color="#141a23"/>
+          <stop offset="100%" stop-color="#090c12"/>
+        </linearGradient>
+        <linearGradient id="glassReflect" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.06)"/>
+          <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="60%" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+        </linearGradient>
+        <clipPath id="screenClip">
+          <rect x="9" y="11" width="222" height="468" rx="18"/>
+        </clipPath>
+      </defs>
+      <!-- outer metal frame -->
+      <rect x="1" y="1" width="238" height="488" rx="28" stroke="url(#frameGrad)" stroke-width="2" fill="none"/>
+      <rect x="2" y="2" width="236" height="486" rx="27" stroke="rgba(255,255,255,0.04)" stroke-width="1" fill="none"/>
+      <!-- inner frame shadow -->
+      <rect x="3" y="3" width="234" height="484" rx="26" stroke="rgba(0,0,0,0.4)" stroke-width="1" fill="none"/>
+      <!-- screen display -->
+      <rect x="9" y="11" width="222" height="468" rx="18" fill="url(#screenBg)"/>
+      <!-- glass reflection overlay -->
+      <rect x="9" y="11" width="222" height="468" rx="18" fill="url(#glassReflect)"/>
+      <!-- punch-hole camera (S25 Ultra: centered) -->
+      <circle cx="120" cy="36" r="3.5" fill="#1a1e26" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <circle cx="120" cy="36" r="2" fill="#0a0c12"/>
+      <!-- bottom chin speaker grille -->
+      <rect x="100" y="458" width="40" height="1" rx="0.5" fill="rgba(255,255,255,0.03)"/>
+      <!-- screen content: download prompt -->
+      <text x="120" y="244" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-family="Inter,sans-serif" font-size="12" font-weight="400" letter-spacing=".03em">Скачать бесплатно</text>
+      <path d="M117 256 L120 262 L123 256" stroke="rgba(255,255,255,0.3)" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M120 250 L120 261" stroke="rgba(255,255,255,0.3)" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- side buttons (S25 Ultra flat frame) -->
+      <rect x="0" y="160" width="2" height="36" rx="1" fill="#3a3d42"/>
+      <rect x="0" y="204" width="2" height="50" rx="1" fill="#3a3d42"/>
+      <rect x="238" y="180" width="2" height="40" rx="1" fill="#3a3d42"/>
+    </svg>
+  </div>
+
+  <div class="btn-row anim-fade" style="transition-delay:320ms">
+    <a href="#" class="btn-outlined" data-lang="hero.btn">Get started</a>
+    <a href="#instructions" class="btn-ghost">
+      <span data-lang="hero.learn">How it works</span>
+      <span class="arr">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ═══ Instructions ═══ -->
+<section id="instructions">
+  <h2 class="section-heading anim-fade" data-lang="instructions.title">Four steps to <span class="accent">full control</span></h2>
+  <div class="steps-grid anim-stagger">
+    <div class="step-card">
+      <p class="step-num" data-lang="step1.label">STEP 01</p>
+      <h3 data-lang="step1.title">Download RootWay on your PC</h3>
+      <p data-lang="step1.desc">Get the latest version from our official link.</p>
+    </div>
+    <div class="step-card">
+      <p class="step-num" data-lang="step2.label">STEP 02</p>
+      <h3 data-lang="step2.title">Connect your phone to PC</h3>
+      <p data-lang="step2.desc">Use a USB cable and enable USB debugging.</p>
+    </div>
+    <div class="step-card">
+      <p class="step-num" data-lang="step3.label">STEP 03</p>
+      <h3 data-lang="step3.title">Configure the program</h3>
+      <p data-lang="step3.desc">Select your device model and follow the prompts.</p>
+    </div>
+    <div class="step-card">
+      <p class="step-num" data-lang="step4.label">STEP 04</p>
+      <h3 data-lang="step4.title">Start the process</h3>
+      <p data-lang="step4.desc">Press start and wait for the magic to happen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ About ═══ -->
+<section id="about">
+  <h2 class="section-heading anim-fade" data-lang="about.title">Your device. Your data. <span class="accent">Maximum freedom.</span></h2>
+  <div class="about-block anim-fade">
+    <p data-lang="about.text">RootWay is a modern and safe solution to unlock the full potential of your smartphone. We are a team of enthusiasts who created a tool for fast and clear one-click Root activation. Our goal is to give users the freedom of customization, removal of bloatware, and device overclocking without the risk of bricking your phone.</p>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section id="faq">
+  <h2 class="section-heading anim-fade" data-lang="faq.title">Frequently asked <span class="accent">questions</span></h2>
+  <div class="faq-list anim-fade">
+    <div class="faq-item">
+      <button class="faq-question">
+        <span data-lang="faq.q1">Is it safe to use RootWay?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" data-lang="faq.a1">Yes, the program uses proven and safe algorithms, minimizing any risks to your device.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">
+        <span data-lang="faq.q2">Do I need a computer?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" data-lang="faq.a2">Yes, for a stable and safe flashing process, a connection to a PC via USB cable is required.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">
+        <span data-lang="faq.q3">Will I lose warranty after rooting?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" data-lang="faq.a3">In most cases, yes, but with RootWay you can easily remove root rights at any time, restoring factory state.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <div class="links">
+      <a href="#hero" data-lang="nav.home">Home</a>
+      <a href="#about" data-lang="nav.about">About</a>
+      <a href="#instructions" data-lang="nav.instructions">Instructions</a>
+      <a href="#faq" data-lang="nav.faq">FAQ</a>
+    </div>
+    <p>&copy; 2026 RootWay</p>
+  </div>
+</footer>
+
+<script>
+const langData = {
+  en: {
+    'lang.label': 'EN',
+    'nav.home': 'Home',
+    'nav.about': 'About',
+    'nav.instructions': 'Instructions',
+    'nav.faq': 'FAQ',
+    'nav.downloads': 'Downloads',
+    'hero.pill': 'Announcing RootWay',
+    'hero.wordmark': 'RootWay',
+    'hero.sub': 'Unlock your phone\u2019s capabilities \u2014 fast, safe, one click.',
+    'hero.phone': 'Download RootWay right now',
+    'hero.btn': 'Get started',
+    'hero.learn': 'How it works',
+    'instructions.title': 'Four steps to <span class="accent">full control</span>',
+    'step1.label': 'STEP 01',
+    'step1.title': 'Download RootWay on your PC',
+    'step1.desc': 'Get the latest version from our official link.',
+    'step2.label': 'STEP 02',
+    'step2.title': 'Connect your phone to PC',
+    'step2.desc': 'Use a USB cable and enable USB debugging.',
+    'step3.label': 'STEP 03',
+    'step3.title': 'Configure the program',
+    'step3.desc': 'Select your device model and follow the prompts.',
+    'step4.label': 'STEP 04',
+    'step4.title': 'Start the process',
+    'step4.desc': 'Press start and wait for the magic to happen.',
+    'about.title': 'Your device. Your data. <span class="accent">Maximum freedom.</span>',
+    'about.text': 'RootWay is a modern and safe solution to unlock the full potential of your smartphone. We are a team of enthusiasts who created a tool for fast and clear one-click Root activation. Our goal is to give users the freedom of customization, removal of bloatware, and device overclocking without the risk of bricking your phone.',
+    'faq.title': 'Frequently asked <span class="accent">questions</span>',
+    'faq.q1': 'Is it safe to use RootWay?',
+    'faq.a1': 'Yes, the program uses proven and safe algorithms, minimizing any risks to your device.',
+    'faq.q2': 'Do I need a computer?',
+    'faq.a2': 'Yes, for a stable and safe flashing process, a connection to a PC via USB cable is required.',
+    'faq.q3': 'Will I lose warranty after rooting?',
+    'faq.a3': 'In most cases, yes, but with RootWay you can easily remove root rights at any time, restoring factory state.',
+  },
+  ru: {
+    'lang.label': 'RU',
+    'nav.home': 'Главная',
+    'nav.about': 'О нас',
+    'nav.instructions': 'Инструкция',
+    'nav.faq': 'FAQ',
+    'nav.downloads': 'Скачать',
+    'hero.pill': 'Представляем RootWay',
+    'hero.wordmark': 'RootWay',
+    'hero.sub': 'Раскрой возможности своего телефона — быстро, безопасно, в один клик.',
+    'hero.phone': 'Скачай RootWay прямо сейчас',
+    'hero.btn': 'Начать',
+    'hero.learn': 'Как это работает',
+    'instructions.title': 'Четыре шага к <span class="accent">полному контролю</span>',
+    'step1.label': 'ШАГ 01',
+    'step1.title': 'Скачайте RootWay на ПК',
+    'step1.desc': 'Загрузите последнюю версию с официальной ссылки.',
+    'step2.label': 'ШАГ 02',
+    'step2.title': 'Подключите телефон к ПК',
+    'step2.desc': 'Используйте USB-кабель и включите отладку по USB.',
+    'step3.label': 'ШАГ 03',
+    'step3.title': 'Настройте программу',
+    'step3.desc': 'Выберите модель устройства и следуйте инструкциям.',
+    'step4.label': 'ШАГ 04',
+    'step4.title': 'Запустите процесс',
+    'step4.desc': 'Нажмите старт и ждите, пока магия произойдет.',
+    'about.title': 'Ваше устройство. Ваши данные. <span class="accent">Максимум свободы.</span>',
+    'about.text': 'RootWay — это современное и безопасное решение для раскрытия полного потенциала вашего смартфона. Мы команда энтузиастов, которая создала инструмент для быстрой и понятной активации Root-прав в один клик. Наша цель — дать пользователям свободу кастомизации, удалений встроенного софта и разгона устройств без риска превратить телефон в «кирпич».',
+    'faq.title': 'Часто задаваемые <span class="accent">вопросы</span>',
+    'faq.q1': 'Безопасно ли использовать RootWay?',
+    'faq.a1': 'Да, программа использует проверенные и безопасные алгоритмы, минимизируя любые риски для вашего устройства.',
+    'faq.q2': 'Нужен ли компьютер для работы?',
+    'faq.a2': 'Да, для стабильной и безопасной прошивки необходимо подключение к ПК через USB-кабель.',
+    'faq.q3': 'Лишусь ли я гарантии после получения Root-прав?',
+    'faq.a3': 'В большинстве случаев да, но с помощью RootWay вы можете легко удалить Root-права в любой момент, вернув заводское состояние.',
+  },
+  uk: {
+    'lang.label': 'UA',
+    'nav.home': 'Головна',
+    'nav.about': 'Про нас',
+    'nav.instructions': 'Інструкція',
+    'nav.faq': 'FAQ',
+    'nav.downloads': 'Завантажити',
+    'hero.pill': 'Представляємо RootWay',
+    'hero.wordmark': 'RootWay',
+    'hero.sub': 'Розкрий можливості свого телефона — швидко, безпечно, в один клік.',
+    'hero.phone': 'Скачай RootWay прямо зараз',
+    'hero.btn': 'Почати',
+    'hero.learn': 'Як це працює',
+    'instructions.title': 'Чотири кроки до <span class="accent">повного контролю</span>',
+    'step1.label': 'КРОК 01',
+    'step1.title': 'Завантажте RootWay на ПК',
+    'step1.desc': 'Завантажте останню версію з офіційного посилання.',
+    'step2.label': 'КРОК 02',
+    'step2.title': 'Підключіть телефон до ПК',
+    'step2.desc': 'Використовуйте USB-кабель та увімкніть налагодження по USB.',
+    'step3.label': 'КРОК 03',
+    'step3.title': 'Налаштуйте програму',
+    'step3.desc': 'Виберіть модель пристрою та дотримуйтесь інструкцій.',
+    'step4.label': 'КРОК 04',
+    'step4.title': 'Запустіть процес',
+    'step4.desc': 'Натисніть старт і чекайте, доки станеться магія.',
+    'about.title': 'Ваш пристрій. Ваші дані. <span class="accent">Максимум свободи.</span>',
+    'about.text': 'RootWay — це сучасне та безпечне рішення для розкриття повного потенціалу вашого смартфона. Ми команда ентузіастів, яка створила інструмент для швидкої та зрозумілої активації Root-прав в один клік. Наша мета — дати користувачам свободу кастомізації, видалення вбудованого ПЗ та розгону пристроїв без ризику перетворити телефон на «цеглину».',
+    'faq.title': 'Поширені <span class="accent">запитання</span>',
+    'faq.q1': 'Чи безпечно використовувати RootWay?',
+    'faq.a1': 'Так, програма використовує перевірені та безпечні алгоритми, мінімізуючи будь-які ризики для вашого пристрою.',
+    'faq.q2': 'Чи потрібен комп\'ютер для роботи?',
+    'faq.a2': 'Так, для стабільного та безпечного прошивання необхідне підключення до ПК через USB-кабель.',
+    'faq.q3': 'Чи втрачу я гарантію після отримання Root-прав?',
+    'faq.a3': 'У більшості випадків так, але за допомогою RootWay ви можете легко видалити Root-права в будь-який момент, повернувши заводський стан.',
+  }
+};
+
+function applyLang(lang) {
+  const dict = langData[lang];
+  if (!dict) return;
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    const key = el.dataset.lang;
+    if (dict[key] !== undefined) {
+      if (/<[a-z][\s\S]*>/i.test(dict[key])) {
+        el.innerHTML = dict[key];
+      } else {
+        el.textContent = dict[key];
+      }
+    }
+  });
+  document.querySelector('#langBtn span').textContent = dict['lang.label'] || lang.toUpperCase();
+  document.querySelectorAll('#langMenu button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.langCode === lang);
+  });
+  localStorage.setItem('rootway-lang', lang);
+}
+
+let currentLang = localStorage.getItem('rootway-lang') || 'en';
+applyLang(currentLang);
+
+document.getElementById('langBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('langMenu').classList.toggle('open');
+});
+document.querySelectorAll('#langMenu button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentLang = btn.dataset.langCode;
+    applyLang(currentLang);
+    document.getElementById('langMenu').classList.remove('open');
+  });
+});
+document.addEventListener('click', () => {
+  document.getElementById('langMenu').classList.remove('open');
+});
+
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+/* ── Entrance animations ── */
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+  });
+}, { threshold: .15 });
+document.querySelectorAll('.anim-fade, .anim-stagger').forEach(el => obs.observe(el));
+
+/* ── Cursor glow ── */
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', (e) => {
+  glow.style.left = `${e.clientX}px`;
+  glow.style.top = `${e.clientY}px`;
+});
+document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
+document.addEventListener('mouseenter', () => { glow.style.opacity = '1'; });
+</script>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+</body>
+</html>
